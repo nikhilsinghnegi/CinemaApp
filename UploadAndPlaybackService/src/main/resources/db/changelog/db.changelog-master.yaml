@@ -1,0 +1,35 @@
+
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-media
+      author: nikhil
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE media (
+                id UUID PRIMARY KEY,
+                title VARCHAR(255) NOT NULL,
+                type VARCHAR(20) NOT NULL,
+                status VARCHAR(30) NOT NULL,
+                original_key VARCHAR(512) NOT NULL,
+                manifest_key VARCHAR(512),
+                content_type VARCHAR(100) NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL
+                  DEFAULT CURRENT_TIMESTAMP
+              );
+
+              CREATE TABLE transcoding_jobs (
+                id UUID PRIMARY KEY,
+                media_id UUID NOT NULL
+                  REFERENCES media(id),
+                status VARCHAR(30) NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                created_at TIMESTAMPTZ NOT NULL
+                  DEFAULT CURRENT_TIMESTAMP,
+                started_at TIMESTAMPTZ,
+                finished_at TIMESTAMPTZ,
+                error_message TEXT
+              );
+
+              CREATE INDEX idx_jobs_status_created
+                ON transcoding_jobs(status, created_at);
