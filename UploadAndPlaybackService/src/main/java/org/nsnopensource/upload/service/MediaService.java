@@ -15,6 +15,7 @@ import software.amazon.awssdk.services.s3.presigner.model.PresignedPutObjectRequ
 
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -54,6 +55,16 @@ public class MediaService {
                 presigner.presignPutObject(builder -> builder.signatureDuration(Duration.ofMinutes(15)).putObjectRequest(putRequest));
 
         return new UploadResponse(id, presigned.url().toString(), 900);
+    }
+
+    public void markUploadComplete(String mediaId) {
+        Optional<Media> media = mediaRepository.findById(UUID.fromString(mediaId));
+        if(media.isEmpty()) {
+            throw new RuntimeException();
+        } else {
+            media.get().setStatus(MediaStatus.QUEUED);
+            mediaRepository.save(media.get());
+        }
     }
 }
 
